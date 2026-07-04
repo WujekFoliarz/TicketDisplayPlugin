@@ -8,7 +8,6 @@
     using Respawning;
     using PlayerRoles;
     using MEC;
-    using CommandSystem.Commands.RemoteAdmin.Broadcasts;
 
     public class Plugin : Plugin<Config>
     {
@@ -51,8 +50,6 @@
 
         private void OnInfluenceModified(Faction faction, float newValue)
         {
-            Log.Info("INFLUENCE CHANGED: " + faction + " -> " + newValue);
-
             activeFactions[faction] = DateTime.UtcNow;
 
             foreach (Player player in Player.List)
@@ -70,7 +67,6 @@
 
             while (true)
             {
-                // snapshot + prune stale factions
                 var now = DateTime.UtcNow;
                 var current = activeFactions
                     .Where(kv => (now - kv.Value).TotalSeconds <= StaleAfterSeconds)
@@ -78,7 +74,7 @@
                     .ToList();
 
                 if (current.Count == 0)
-                    yield break; // nothing active, stop the loop until next event restarts it
+                    yield break; 
 
                 foreach (Faction faction in current)
                 {
