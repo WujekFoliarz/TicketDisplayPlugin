@@ -8,6 +8,8 @@
     using Respawning;
     using PlayerRoles;
     using MEC;
+    using RueI.API;
+    using RueI.API.Elements;
 
     public class Plugin : Plugin<Config>
     {
@@ -54,6 +56,7 @@
 
             foreach (Player player in Player.List)
             {
+                RueDisplay display = RueDisplay.Get(player);
                 if (!playerLoops.TryGetValue(player, out CoroutineHandle handle) || !handle.IsRunning)
                 {
                     playerLoops[player] = Timing.RunCoroutine(DisplayLoop(player));
@@ -64,7 +67,8 @@
         private IEnumerator<float> DisplayLoop(Player player)
         {
             int step = 0;
-
+            RueDisplay display = RueDisplay.Get(player);
+            RueI.API.Elements.Tag displayTag = new();
             while (true)
             {
                 var now = DateTime.UtcNow;
@@ -103,9 +107,9 @@
                         + "</size>"
                         + "</align>";
 
-                    player.ShowHint(message, StepDuration);
-                    step++;
 
+                    display.Show(new BasicElement(350, message), StepDuration);
+                    step++;
                     yield return Timing.WaitForSeconds(StepDuration);
                 }
             }
